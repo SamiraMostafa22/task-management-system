@@ -1,0 +1,214 @@
+<main class="page">
+  <section class="shell">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Angular + ASP.NET Core Web API</p>
+
+        <h1>Task Management System</h1>
+
+        <p class="subtitle">
+          A clean dashboard to create, update, complete and manage your daily tasks.
+        </p>
+      </div>
+
+      <button type="button" class="refresh-btn" (click)="loadTasks()">
+        <span>↻</span>
+        Refresh Tasks
+      </button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-icon blue">📋</span>
+        <div>
+          <p>Total Tasks</p>
+          <h3>{{ getTotalTasks() }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-icon violet">⏳</span>
+        <div>
+          <p>In Progress</p>
+          <h3>{{ getInProgressTasks() }}</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-icon green">✅</span>
+        <div>
+          <p>Completed</p>
+          <h3>{{ getCompletedTasks() }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert error">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="successMessage" class="alert success">
+      {{ successMessage }}
+    </div>
+
+    <section class="form-panel">
+      <div class="form-header">
+        <div>
+          <h2>Add New Task</h2>
+          <p>Create a new task and send it directly to the API.</p>
+        </div>
+      </div>
+
+      <form class="task-form" (ngSubmit)="addTask()">
+        <input
+          type="text"
+          name="title"
+          placeholder="Task title"
+          [(ngModel)]="newTask.title"
+        />
+
+        <input
+          type="text"
+          name="description"
+          placeholder="Task description"
+          [(ngModel)]="newTask.description"
+        />
+
+        <select name="status" [(ngModel)]="newTask.status">
+          <option value="Pending">Pending</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Done">Completed</option>
+        </select>
+
+        <select name="priority" [(ngModel)]="newTask.priority">
+          <option value="Low">Low</option>
+          <option value="Medium">Medium</option>
+          <option value="High">High</option>
+        </select>
+
+        <button type="submit" class="add-btn">
+          + Add Task
+        </button>
+      </form>
+    </section>
+
+    <div *ngIf="isLoading" class="empty-state">
+      Loading tasks...
+    </div>
+
+    <div *ngIf="!isLoading && tasks.length === 0" class="empty-state">
+      No tasks found.
+    </div>
+
+    <section *ngIf="!isLoading && tasks.length > 0" class="tasks-section">
+      <div class="section-title">
+        <h2>Tasks List</h2>
+        <p>All tasks returned from your ASP.NET Core API.</p>
+      </div>
+
+      <div class="tasks-grid">
+        <article class="task-card" *ngFor="let task of tasks; trackBy: trackByTaskId">
+          <ng-container *ngIf="editingTaskId !== task.id">
+            <div class="task-head">
+              <div>
+                <h3>{{ task.title }}</h3>
+                <span class="task-id">Task ID: {{ task.id }}</span>
+              </div>
+
+              <span class="priority" [ngClass]="getPriorityClass(task.priority)">
+                {{ task.priority }}
+              </span>
+            </div>
+
+            <p class="task-description">
+              {{ task.description || 'No description added for this task.' }}
+            </p>
+
+            <div class="task-meta">
+              <span class="status" [ngClass]="getStatusClass(task.status)">
+                {{ displayStatus(task.status) }}
+              </span>
+            </div>
+
+            <div class="card-actions">
+              <button
+                type="button"
+                class="complete-btn"
+                (click)="markCompleted(task)"
+                [disabled]="task.status === 'Done'"
+              >
+                Completed
+              </button>
+
+              <button
+                type="button"
+                class="edit-btn"
+                (click)="startEdit(task)"
+              >
+                Edit
+              </button>
+
+              <button
+                type="button"
+                class="delete-btn"
+                (click)="deleteTask(task.id)"
+              >
+                Delete
+              </button>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="editingTaskId === task.id">
+            <div class="edit-panel">
+              <h3>Edit Task</h3>
+
+              <input
+                type="text"
+                name="editTitle{{ task.id }}"
+                placeholder="Task title"
+                [(ngModel)]="editTask.title"
+              />
+
+              <input
+                type="text"
+                name="editDescription{{ task.id }}"
+                placeholder="Task description"
+                [(ngModel)]="editTask.description"
+              />
+
+              <select name="editStatus{{ task.id }}" [(ngModel)]="editTask.status">
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Done">Completed</option>
+              </select>
+
+              <select name="editPriority{{ task.id }}" [(ngModel)]="editTask.priority">
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+
+              <div class="card-actions">
+                <button
+                  type="button"
+                  class="save-btn"
+                  (click)="saveEdit(task.id)"
+                >
+                  Save
+                </button>
+
+                <button
+                  type="button"
+                  class="cancel-btn"
+                  (click)="cancelEdit()"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </ng-container>
+        </article>
+      </div>
+    </section>
+  </section>
+</main>
